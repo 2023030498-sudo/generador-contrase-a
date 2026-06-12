@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Generador y Validador de Contraseñas</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f4f4;
+    padding:30px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.2);
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-bottom:10px;
+    box-sizing:border-box;
+    font-size:16px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    cursor:pointer;
+    margin-bottom:15px;
+}
+
+.password{
+    background:#eeeeee;
+    padding:12px;
+    margin-top:10px;
+    border-radius:5px;
+    font-family:Consolas, monospace;
+    font-size:18px;
+}
+
+.ok{
+    color:green;
+    font-weight:bold;
+}
+
+.error{
+    color:red;
+    font-weight:bold;
+}
+
+h1,h2{
+    text-align:center;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>Generador y Validador de Contraseñas</h1>
+
+<h2>Generar Contraseñas</h2>
+
+<input
+type="text"
+id="texto"
+placeholder="Ingresa una palabra o frase (opcional)"
+>
+
+<button onclick="generar()">
+Generar Contraseñas
+</button>
+
+<div id="resultado"></div>
+
+<hr>
+
+<h2>Validar Contraseña</h2>
+
+<input
+type="text"
+id="password"
+placeholder="Ingresa una contraseña"
+>
+
+<button onclick="validar()">
+Validar Contraseña
+</button>
+
+<div id="validacion"></div>
+
+</div>
+
+<script>
+
+async function generar(){
+
+    const texto =
+        document.getElementById("texto").value;
+
+    const respuesta =
+        await fetch("/generar",{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                texto:texto
+            })
+        });
+
+    const passwords =
+        await respuesta.json();
+
+    let html =
+        "<h3>Contraseñas Generadas</h3>";
+
+    passwords.forEach((p,i)=>{
+
+        html += `
+        <div class="password">
+            ${i+1}. ${p}
+        </div>
+        `;
+
+    });
+
+    document.getElementById(
+        "resultado"
+    ).innerHTML = html;
+}
+
+
+async function validar(){
+
+    const password =
+        document.getElementById(
+            "password"
+        ).value;
+
+    const respuesta =
+        await fetch("/validar",{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                password:password
+            })
+        });
+
+    const r =
+        await respuesta.json();
+
+    document.getElementById(
+        "validacion"
+    ).innerHTML = `
+
+<p class="${r.longitud ? 'ok':'error'}">
+Longitud mínima 12 caracteres
+</p>
+
+<p class="${r.mayuscula ? 'ok':'error'}">
+Contiene mayúsculas
+</p>
+
+<p class="${r.minuscula ? 'ok':'error'}">
+Contiene minúsculas
+</p>
+
+<p class="${r.numero ? 'ok':'error'}">
+Contiene números
+</p>
+
+<p class="${r.simbolo ? 'ok':'error'}">
+Contiene símbolos
+</p>
+
+<p class="${r.espacios ? 'ok':'error'}">
+No contiene espacios
+</p>
+
+`;
+
+}
+
+</script>
+
+</body>
+</html>
